@@ -116,6 +116,25 @@ fill in the placeholders.
   select and copy as in Vim.
 - Splits open in the current pane's directory.
 
+## Prod and staging servers
+
+A server says it is prod or staging in `~/.config/deploy-env`, a file chezmoi does not manage, holding `prod`
+or `staging`:
+
+```sh
+echo prod > ~/.config/deploy-env
+```
+
+- tmux: the session module, at the right of the status bar, takes vermilion for prod or amber for staging:
+  its icon on the solid colour, the session name in that colour on a tint of it, then a `PROD` or `STAGING`
+  tag. While the prefix is down, the whole module turns that colour on black. Windows and the rest of the bar
+  keep their colours. tmux reads the file itself, so a tmux started by ssh's `RemoteCommand` follows it too;
+  after a change, reload with `prefix r`.
+- Starship: zsh exports the file's content as `DEPLOY_ENV`, which the Edgeweave theme reads. The hostname
+  takes the same colour, and outside tmux a `PROD` or `STAGING` badge opens the prompt; inside tmux the status
+  bar carries the signal. Shells already open keep the value they started with.
+- Without the file, or with any other content, nothing changes: delete it to go back.
+
 ## Externals
 
 The Starship binary, the zsh, Vim and tmux plugins and the Edgeweave theme are chezmoi externals,

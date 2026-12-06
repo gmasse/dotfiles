@@ -19,6 +19,10 @@ export LC_CTYPE=$LANG
 # other environment variables
 export EDITOR=vim
 
+# prod or staging server, declared in ~/.config/deploy-env (see README); the
+# Starship theme reads DEPLOY_ENV, tmux reads the file itself
+if [[ -r ~/.config/deploy-env ]]; then export DEPLOY_ENV=$(<~/.config/deploy-env); fi
+
 # aliases
 # skip under Claude Code: its non-interactive tool shell would inherit them,
 # and `cp -i`/`mv -i`/`ln -i` read EOF as "no" and refuse to overwrite
