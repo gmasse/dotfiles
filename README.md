@@ -115,6 +115,13 @@ fill in the placeholders.
 - `prefix r` reloads the configuration, `prefix Enter` enters copy mode, where `v`, `V`, `Ctrl+V` and `y`
   select and copy as in Vim.
 - Splits open in the current pane's directory.
+- True colour reaches the terminal whatever its `TERM`. Panes get `COLORTERM=truecolor`, which ssh does not
+  forward, and `CLAUDE_CODE_TMUX_TRUECOLOR=1`: without both, Claude Code drops to 256 colours inside tmux and
+  its theme comes out slightly off. Shells opened before a reload keep the old environment: open a new pane
+  or window.
+- Extended keys reach applications that ask for them, so Shift+Enter makes a new line in Claude Code. tmux
+  enables them only for an outer terminal whose `TERM` starts with `xterm` (Ghostty's `xterm-ghostty`
+  included), and sends them in CSI u format from tmux 3.5.
 
 ## Prod and staging servers
 
