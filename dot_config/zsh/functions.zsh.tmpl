@@ -1,3 +1,14 @@
+# After ssh exits, turn off the terminal modes a remote program may have left on
+# (mouse reporting, focus events, bracketed paste) and show the cursor again.
+ssh() {
+  command ssh "$@"
+  local rc=$?
+  if [ -t 1 ]; then
+    printf '\033[?1000l\033[?1002l\033[?1003l\033[?1005l\033[?1006l\033[?1015l\033[?1004l\033[?2004l\033[?25h'
+  fi
+  return $rc
+}
+
 {{ if eq .chezmoi.os "darwin" -}}
 update-aws() {
   local xml="$(mktemp)" tmpdir="$(mktemp -d)"

@@ -104,6 +104,8 @@ fill in the placeholders.
 - Every `*.zsh` file in `~/.config/zsh/aliases/` is sourced: add a file there for new aliases.
 - Every `*.plugin.zsh` under `~/.config/zsh/plugins/` is sourced, except fast-syntax-highlighting, which
   must come last and is loaded on its own at the end.
+- When `ssh` exits, it turns off the terminal modes a remote program may have left on (mouse reporting,
+  focus events, bracketed paste) and shows the cursor again.
 - A command typed with a leading space is not saved in the history. Up and Down search the history for
   the text already typed.
 - `~/.zshrc.local`, if it exists, is sourced last and is not managed by chezmoi: put settings that
