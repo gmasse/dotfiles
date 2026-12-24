@@ -121,6 +121,10 @@ fill in the placeholders.
   forward, and `CLAUDE_CODE_TMUX_TRUECOLOR=1`: without both, Claude Code drops to 256 colours inside tmux and
   its theme comes out slightly off. Shells opened before a reload keep the old environment: open a new pane
   or window.
+- The CPU and RAM modules of the status bar come from [`~/.tmux/scripts/usage.sh`](dot_tmux/scripts/executable_usage.sh):
+  two processes per refresh, so a Raspberry Pi can afford them. On Linux it reads `/proc` with shell
+  builtins; the CPU is the busy share since the previous refresh, every 15 seconds. The icon turns yellow
+  from 30 % CPU or 50 % RAM, and the module red from 80 %.
 - Extended keys reach applications that ask for them, so Shift+Enter makes a new line in Claude Code. tmux
   enables them only for an outer terminal whose `TERM` starts with `xterm` (Ghostty's `xterm-ghostty`
   included), and sends them in CSI u format from tmux 3.5.
