@@ -1,13 +1,20 @@
-# After ssh exits, turn off the terminal modes a remote program may have left on
-# (mouse reporting, focus events, bracketed paste) and show the cursor again.
-ssh() {
-  command ssh "$@"
-  local rc=$?
-  if [ -t 1 ]; then
-    printf '\033[?1000l\033[?1002l\033[?1003l\033[?1005l\033[?1006l\033[?1015l\033[?1004l\033[?2004l\033[?25h'
-  fi
-  return $rc
+# After an ssh command, turn off the terminal modes a dead ssh/tmux session may have
+# left on (mouse reporting, focus events) and show the cursor again. Hooks rather
+# than an ssh() wrapper: Ghostty's shell integration (ssh-terminfo/ssh-env)
+# redefines ssh() after .zshrc, which would silently replace a wrapper.
+# zle turns bracketed paste back on itself when the line editor starts.
+_ssh_ran=
+_track_ssh() {
+  [[ ${${(z)3}[1]} == ssh ]] && _ssh_ran=1
 }
+_reset_terminal_modes() {
+  [[ -n $_ssh_ran ]] || return
+  _ssh_ran=
+  [[ -t 1 ]] && printf '\e[?1000l\e[?1002l\e[?1003l\e[?1005l\e[?1006l\e[?1015l\e[?1004l\e[?2004l\e[?25h'
+}
+autoload -Uz add-zsh-hook
+add-zsh-hook preexec _track_ssh
+add-zsh-hook precmd _reset_terminal_modes
 
 {{ if eq .chezmoi.os "darwin" -}}
 update-aws() {
