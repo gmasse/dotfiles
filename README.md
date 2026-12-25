@@ -125,6 +125,25 @@ fill in the placeholders.
   enables them only for an outer terminal whose `TERM` starts with `xterm` (Ghostty's `xterm-ghostty`
   included), and sends them in CSI u format from tmux 3.5.
 
+### Command state in the window list
+
+```text
+0 zsh ✗    1 zsh ✓ 󰂞    2 zsh ✗ 󰂞    3 sleep ●
+```
+
+- `●` running, `✓` succeeded, `✗` failed or interrupted. Like the command name, the symbol follows the
+  window's active pane. zsh reports each command to tmux with OSC 133 sequences; a tmux too old to have
+  `#{pane_command_status}` shows no symbol.
+- `󰂞` marks a window whose bell rang while it was out of sight, whichever pane rang, until you visit it. zsh
+  rings when a command ends in such a window, never in the one on screen.
+- tmux passes every bell on to the terminal, which decides what to do with it: Ghostty makes no sound by
+  default. Silence other terminals in their own settings. Vim and zsh do not beep on typing errors.
+- tmux keeps escape sequences it does not know, desktop notifications included, from the terminal. The
+  commands in `_tmux_passthrough_commands`, in [`dot_zshrc`](dot_zshrc), may bypass it while they run,
+  including when `fg` resumes them. Whatever they display can then reach the terminal, and replace the
+  clipboard for instance: keep out `ssh`, `cat` and others that show content you do not control. Only the
+  first word of the command line counts, so `VAR=x claude` gets no bypass.
+
 ## Prod and staging servers
 
 A server says it is prod or staging in `~/.config/deploy-env`, a file chezmoi does not manage, holding `prod`

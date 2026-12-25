@@ -74,6 +74,9 @@ setopt HIST_REDUCE_BLANKS
 # share command history across all running zsh sessions
 setopt SHARE_HISTORY
 
+# no beep on line editing errors
+setopt NO_BEEP
+
 # enable completion
 autoload -U compinit; compinit
 # setopt GLOB_COMPLETE      # Show autocompletion menu with globs
@@ -128,6 +131,50 @@ source "$_zsh_plugins/f-sy-h/fast-syntax-highlighting.plugin.zsh"
 # search history using up and down keys
 #bindkey '^[[A' history-substring-search-up
 #bindkey '^[[B' history-substring-search-down
+
+# command state in tmux's window list (see README)
+if [[ -n $TMUX ]]; then
+  # commands whose escape sequences may bypass tmux to reach the terminal
+  _tmux_passthrough_commands=(
+    claude    # desktop notifications
+    # codex   # desktop notifications
+    # nvim    # images, with snacks.nvim or image.nvim
+  )
+
+  _tmux_command_started() {
+    _tmux_command_ran=1
+    printf '\e]133;C\e\\'
+
+    local -a words=(${(z)3})
+    # resuming a job: look up the command it runs
+    case $words[1] in
+      fg) words=(${(z)jobtexts[${words[2]:-%+}]}) ;;
+      %*) words=(${(z)jobtexts[$words[1]]}) ;;
+    esac 2>/dev/null
+    if (( ${_tmux_passthrough_commands[(Ie)${words[1]:t}]} )); then
+      _tmux_passthrough_on=1
+      tmux set -p -t $TMUX_PANE allow-passthrough on
+    fi
+  }
+
+  _tmux_command_finished() {
+    local rc=$?
+    [[ -n $_tmux_command_ran ]] || return
+    _tmux_command_ran=
+    printf '\e]133;D;%d\e\\' $rc
+
+    if [[ -n $_tmux_passthrough_on ]]; then
+      _tmux_passthrough_on=
+      tmux set -pu -t $TMUX_PANE allow-passthrough
+    fi
+    # ring only for a window out of sight
+    [[ $(tmux display -p -t $TMUX_PANE '#{window_active}') == 1 ]] || printf '\a'
+  }
+
+  autoload -Uz add-zsh-hook
+  add-zsh-hook preexec _tmux_command_started
+  add-zsh-hook precmd _tmux_command_finished
+fi
 
 # start starship prompt
 eval "$(starship init zsh)"

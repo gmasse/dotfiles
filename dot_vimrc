@@ -13,6 +13,8 @@ set showmatch           " highlight matching [{()}]
 set incsearch           " search as characters are entered
 set hlsearch            " highlight matches
 
+set belloff=all         " never ring the bell
+
 set wildmenu            " visual autocomplete for command menu
 
 set mouse=h             " enable mouse in help file
