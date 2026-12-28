@@ -18,6 +18,8 @@ export LC_CTYPE=$LANG
 
 # other environment variables
 export EDITOR=vim
+# zsh switches to vi mode when EDITOR contains "vi": force emacs key bindings
+bindkey -e
 
 # prod or staging server, declared in ~/.config/deploy-env (see README); the
 # Starship theme reads DEPLOY_ENV, tmux reads the file itself
